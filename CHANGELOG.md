@@ -6,10 +6,14 @@ This file documents notable changes in the SDK.
 
 ## Sürüm / Version
 
-- Türkçe: Bu değişiklikler `1.4.0` sürümü için hazırlandı.
-- English: These changes are prepared for version `1.4.0`.
+- Türkçe: Bu değişiklikler `1.5.0` sürümü için hazırlandı.
+- English: These changes are prepared for version `1.5.0`.
 
 ## Türkçe
+
+### 1.5.0
+
+- `organizations()->getCurrent()` API token’ına bağlı organizasyonun kimliğini ve varsa varsayılan gönderici adresinin kimliğini döndürür.
 
 ### 1.4.0
 
@@ -42,6 +46,10 @@ This file documents notable changes in the SDK.
 - Geliver PHP SDK'nin ilk genel kullanıma açık sürümü.
 
 ## English
+
+### 1.5.0
+
+- `organizations()->getCurrent()` returns the organization ID for the API token and the default sender address ID, if configured.
 
 ### 1.4.0
 
