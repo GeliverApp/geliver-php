@@ -2,6 +2,14 @@
 // Auto-generated from openapi.yaml
 namespace Geliver\Models;
 
+/** CurrentOrganization model */
+class CurrentOrganization {
+    /** @var string ID of the organization associated with the API token. */
+    public string $organizationID;
+    /** @var string|null ID of the default sender address, or null if none is configured. */
+    public ?string $defaultSenderAddressID;
+}
+
 /** Address model */
 class Address {
     /** @var string */
