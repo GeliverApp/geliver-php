@@ -49,6 +49,8 @@ Yeni gönderide alıcı için `recipientAddressID` veya satır içi `recipientAd
 
 ## Hızlı Başlangıç
 
+API token’ının bağlı olduğu organizasyonu `$org = $client->organizations()->getCurrent();` ile alabilirsiniz. `$org->organizationID` organizasyonun kimliğidir. Varsayılan gönderici adresi tanımlı değilse `$org->defaultSenderAddressID` değeri `null` olur.
+
 ```php
 use Geliver\Client;
 

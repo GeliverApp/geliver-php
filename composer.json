@@ -9,6 +9,7 @@
     "guzzlehttp/guzzle": "^7.8"
   },
   "autoload": {
+    "classmap": ["src/Models/Models.php"],
     "psr-4": {
       "Geliver\\": "src/"
     }
