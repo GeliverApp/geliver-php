@@ -25,7 +25,7 @@ Türkiye’nin e‑ticaret gönderim altyapısı için kolay kargo entegrasyonu 
 
 ## Kurulum
 
-- Packagist: `composer require geliver/sdk:^1.0`
+- Packagist: `composer require geliver/sdk:^2.0`
 - Bu repodaki örnekleri çalıştırmak için: `composer install`
 
 ---
@@ -220,32 +220,25 @@ echo ($tx['shipment']['id'] ?? '') . PHP_EOL; // return shipment id, API döndü
 
 ## Webhooklar
 
-- `/webhooks/geliver` gibi bir endpoint yayınlayın ve JSON içeriğini `WebhookUpdateTrackingRequest` modeli ile ayrıştırın. Doğrulama için `Geliver\Webhooks::verify($rawBody, $headers, false)` kullanabilirsiniz (şimdilik devre dışı).
+Webhook oluşturma yanıtındaki `data.secret` yalnızca bir kez döner. Bu değeri alıcıda `GELIVER_WEBHOOK_SECRET` olarak saklayın. Doğrulama varsayılan olarak açıktır. Eski alıcı kodunda doğrulamayı kapatan seçeneği kaldırın. JSON'u ayrıştırmadan önce ham gövdeyi doğrulayın. SDK, `X-Geliver-Timestamp`, `X-Geliver-Delivery-Id` ve `X-Geliver-Signature` başlıklarıyla HMAC-SHA256 imzasını ve ±5 dakikalık zaman aralığını kontrol eder.
+
+İmzalanan veri, UTF-8 olarak kodlanmış `timestamp + "." + deliveryID + "."` öneki ile ham gövde baytlarının birleşimidir. Anahtar `data.secret` metninin UTF-8 baytlarıdır. Backend sonucu `v1=<hex>` biçiminde gönderir. Geçersiz imzayı 401 ile reddedin. İmzasız eski bir aboneliği imzalı kullanmak için yeniden oluşturun.
+
+**Tekrar teslimat (idempotency).** Geliver aynı teslimatı yeniden gönderdiğinde `X-Geliver-Delivery-Id` değeri değişmez. İmzayı doğruladıktan sonra bu ID için işlemi zaten tamamladıysanız işlemi tekrarlamadan 2xx dönün. Geçici bir hata işlemin tamamlanmasını engellerse 5xx dönün ve bir sonraki denemede teslimatı yeniden işleyin.
 
 ```php
-use Geliver\Webhooks;
-use Geliver\Models\WebhookUpdateTrackingRequest;
-use Geliver\Models\Shipment;
-
 $raw = file_get_contents('php://input');
-if (!Webhooks::verify($raw, getallheaders(), false)) {
-  http_response_code(400);
-  exit('invalid');
+$headers = getallheaders();
+if ($raw === false || !\Geliver\Webhooks::verify($raw, $headers, secret: $secret)) {
+    http_response_code(401);
+    return;
 }
-$payload = json_decode($raw, true) ?: [];
-$evt = new WebhookUpdateTrackingRequest();
-$evt->event = $payload['event'] ?? '';
-$evt->metadata = $payload['metadata'] ?? null;
-$evt->data = new Shipment();
-foreach (($payload['data'] ?? []) as $key => $value) {
-  if (property_exists($evt->data, $key)) {
-    $evt->data->{$key} = $value;
-  }
-}
-if ($evt->event === 'TRACK_UPDATED') {
-  echo 'Tracking update: ' . ($evt->data->trackingUrl ?? '') . ' ' . ($evt->data->trackingNumber ?? '') . PHP_EOL;
-}
+$deliveryId = array_change_key_case($headers)['x-geliver-delivery-id'];
 ```
+
+[Webhook alıcısı örneği](examples/webhook_server.php)
+
+Kayıtlı aboneliğe imzalı test göndermek için `$client->webhooks()->testById($webhookId)` çağrısını kullanın. Yalnızca tür ve URL ile yapılan test imzasız gönderilir.
 
 - Webhook yönetimi: `$client->webhooks()->create('https://yourapp.test/webhooks/geliver');`
 

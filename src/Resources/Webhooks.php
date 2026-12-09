@@ -14,6 +14,10 @@ class Webhooks
     }
     public function list(): array { return $this->client->request('GET', '/webhook'); }
     public function delete(string $webhookId): array { return $this->client->request('DELETE', '/webhook/' . rawurlencode($webhookId)); }
+    public function testById(string $webhookId): array
+    {
+        return $this->client->request('PUT', '/webhook', ['json' => ['id' => $webhookId]]);
+    }
     public function test(string $type, string $url): array { return $this->client->request('PUT', '/webhook', ['json' => ['type' => $type, 'url' => $url]]); }
 }
 
