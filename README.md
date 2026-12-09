@@ -25,7 +25,7 @@ Türkiye’nin e‑ticaret gönderim altyapısı için kolay kargo entegrasyonu 
 
 ## Kurulum
 
-- Packagist: `composer require geliver/sdk:^1.0`
+- Packagist: `composer require geliver/sdk:^2.0`
 - Bu repodaki örnekleri çalıştırmak için: `composer install`
 
 ---

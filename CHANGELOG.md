@@ -6,10 +6,15 @@ This file documents notable changes in the SDK.
 
 ## Sürüm / Version
 
-- Türkçe: Bu değişiklikler `1.5.0` sürümü için hazırlandı.
-- English: These changes are prepared for version `1.5.0`.
+- Türkçe: Bu değişiklikler `2.0.0` sürümü için hazırlandı.
+- English: These changes are prepared for version `2.0.0`.
 
 ## Türkçe
+
+### 2.0.0
+
+- Ham istek gövdesi, teslimat kimliği ve zaman damgasıyla HMAC-SHA256 webhook imzası doğrulanabilir. Kayıtlı webhook kimliğiyle imzalı test teslimatı gönderilebilir.
+- Webhook doğrulaması artık varsayılan olarak açık. Alıcıyı güncellerken aboneliğin imza anahtarını doğrulama çağrısına verin.
 
 ### 1.5.0
 
@@ -46,6 +51,11 @@ This file documents notable changes in the SDK.
 - Geliver PHP SDK'nin ilk genel kullanıma açık sürümü.
 
 ## English
+
+### 2.0.0
+
+- Verify HMAC-SHA256 webhook signatures over the raw request body, delivery ID and timestamp. Send a signed test delivery using the registered webhook ID.
+- Webhook verification is now enabled by default. When upgrading a receiver, pass the subscription signing secret to the verifier.
 
 ### 1.5.0
 
