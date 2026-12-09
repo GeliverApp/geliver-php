@@ -23,8 +23,8 @@ if (php_sapi_name() === 'cli-server') {
         return;
     }
     $deliveryId = array_change_key_case($headers)['x-geliver-delivery-id'];
-    // Insert $deliveryId under a unique key and apply the update in one DB transaction.
-    // A committed duplicate gets 2xx. Roll back transient failures and return 5xx.
+    // If processing for $deliveryId already succeeded, return 2xx without repeating it.
+    // On a transient failure, return 5xx so the same delivery can be retried.
     try {
         $payload = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
     } catch (JsonException) {
