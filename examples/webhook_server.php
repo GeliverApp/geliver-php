@@ -4,44 +4,37 @@ if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
     require __DIR__ . '/../vendor/autoload.php';
 } else {
     require __DIR__ . '/../src/Webhooks.php';
-    require __DIR__ . '/../src/Models/Models.php';
 }
 
 use Geliver\Webhooks;
-use Geliver\Models\WebhookUpdateTrackingRequest;
-use Geliver\Models\Shipment;
-
-function hydrateShipment(array $data): Shipment {
-    $shipment = new Shipment();
-    foreach ($data as $key => $value) {
-        if (property_exists($shipment, $key)) {
-            $shipment->{$key} = $value;
-        }
-    }
-    return $shipment;
-}
 
 if (php_sapi_name() === 'cli-server') {
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     if ($path !== '/webhooks/geliver' || $_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(404); echo 'not found'; return;
     }
+    // Verify the signed bytes before decoding JSON.
     $raw = file_get_contents('php://input');
     $headers = function_exists('getallheaders') ? getallheaders() : [];
-    if (!Webhooks::verify($raw, $headers, false)) {
-        http_response_code(400);
+    $secret = getenv('GELIVER_WEBHOOK_SECRET');
+    if ($raw === false || !Webhooks::verify($raw, $headers, secret: $secret === false ? null : $secret)) {
+        http_response_code(401);
         echo 'invalid';
         return;
     }
-    $payload = json_decode($raw, true) ?: [];
-    $evt = new WebhookUpdateTrackingRequest();
-    $evt->event = $payload['event'] ?? '';
-    $evt->metadata = $payload['metadata'] ?? null;
-    $evt->data = hydrateShipment($payload['data'] ?? []);
-    if ($evt->event === 'TRACK_UPDATED') {
-        $url = $evt->data->trackingUrl ?? '';
-        $number = $evt->data->trackingNumber ?? '';
-        error_log("Tracking update: {$url} {$number}");
+    $deliveryId = array_change_key_case($headers)['x-geliver-delivery-id'];
+    // Insert $deliveryId under a unique key and apply the update in one DB transaction.
+    // A committed duplicate gets 2xx. Roll back transient failures and return 5xx.
+    try {
+        $payload = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+    } catch (JsonException) {
+        http_response_code(400);
+        return;
+    }
+    if (($payload['event'] ?? '') === 'TRACK_UPDATED') {
+        $url = $payload['data']['trackingUrl'] ?? '';
+        $number = $payload['data']['trackingNumber'] ?? '';
+        error_log("Tracking update: {$deliveryId} {$url} {$number}");
     }
     header('Content-Type: application/json');
     echo json_encode(['status' => 'ok']);
